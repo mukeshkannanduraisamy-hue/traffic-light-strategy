@@ -1,0 +1,10 @@
+{
+  "base_url": "https://cdn-ind.testnet.deltaex.org",
+  "api_key": "",
+  "api_secret": "",
+  "theme": "light",
+  "default_asset": "BTC",
+  "default_size": 1,
+  "refresh_interval": 30,
+  "virtual_balance": 10000.0
+}
