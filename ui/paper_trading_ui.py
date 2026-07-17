@@ -51,7 +51,7 @@ from utils.symbol_builder import build_option_symbol
 
 def _init_session_state() -> None:
     """Initialise all required paper trading session state keys."""
-    if "paper_engine" not in st.session_state:
+    if st.session_state.get("paper_engine") is None:
         st.session_state["paper_engine"] = PaperTradingEngine(
             starting_balance=DEFAULT_VIRTUAL_BALANCE
         )

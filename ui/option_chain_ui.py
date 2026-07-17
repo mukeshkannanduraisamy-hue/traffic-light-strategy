@@ -14,7 +14,7 @@ from datetime import datetime, date, timedelta
 
 from engines.data_engine import DataEngine
 from engines.signal_engine import SignalEngine
-from ui.charts import iv_smile_chart
+from ui.charts import option_chain_heatmap
 from config import (
     SUPPORTED_ASSETS,
     COLOR_GREEN,
@@ -262,15 +262,7 @@ def render_option_chain_tab(data_engine: DataEngine, signal_engine: SignalEngine
     put_ivs = df["Put IV"].tolist()
 
     try:
-        smile_fig = iv_smile_chart(
-            strikes=smile_strikes,
-            call_ivs=call_ivs,
-            put_ivs=put_ivs,
-            spot_price=spot_price,
-            atm_strike=float(atm_strike),
-            asset=asset,
-            expiry=expiry_str,
-        )
+        smile_fig = option_chain_heatmap(chain_data)
         st.plotly_chart(smile_fig, use_container_width=True)
     except Exception as exc:
         st.warning(f"⚠️ Could not render IV smile chart: {exc}")
