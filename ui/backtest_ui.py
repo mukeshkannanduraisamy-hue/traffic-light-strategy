@@ -416,18 +416,32 @@ def render_backtest_tab(data_engine: DataEngine, store: DataStore) -> None:
                 "stop_loss_pct": stop_loss_pct,
             }
 
-            engine = BacktestEngine(
-                data_engine=data_engine,
-                asset=asset,
-                expiry=expiry_dt.strftime("%Y-%m-%d"),
-                start_date=start_date.strftime("%Y-%m-%d"),
-                end_date=end_date.strftime("%Y-%m-%d"),
-                resolution=resolution,
-                signal_params=signal_params,
-                trade_params=trade_params,
-            )
+            engine = BacktestEngine(data_engine=data_engine)
 
-            result: BacktestResult = engine.run(progress_callback=progress_callback)
+            # Convert string resolution to integer minutes
+            if isinstance(resolution, str) and resolution in RESO_OPTIONS:
+                res_val = RESO_OPTIONS[resolution]
+                res_min = res_val // 60 if res_val >= 60 else res_val
+            else:
+                res_min = resolution
+
+            start_dt = datetime.combine(start_date, datetime.min.time(), tzinfo=timezone.utc)
+            end_dt = datetime.combine(end_date, datetime.max.time(), tzinfo=timezone.utc)
+
+            result: BacktestResult = engine.run(
+                underlying=asset,
+                expiry_date=expiry_dt.strftime("%d-%m-%Y"),
+                start_date=start_dt,
+                end_date=end_dt,
+                resolution=res_min,
+                otm_call_n=otm_call,
+                otm_put_n=otm_put,
+                size=order_size,
+                target_profit_pct=target_profit_pct / 100.0,
+                stop_loss_pct=stop_loss_pct / 100.0,
+                signal_params=signal_params,
+                progress_callback=progress_callback
+            )
 
             progress_bar.progress(100, text="✅ Backtest complete!")
             status_text.empty()
